@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Sales Data | OptiStock SaaS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <!-- Header -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+          <h2 class="fw-bold text-white mb-1">
+            <i class="bi bi-cloud-arrow-up text-primary me-2"></i>Upload Store Sales Data
+          </h2>
+          <p class="text-muted small mb-0">Import historical sales CSV to re-train machine learning forecast models</p>
+        </div>
+
+        <a href="{{ url_for('download_sample') }}" class="btn btn-secondary-glow btn-sm">
+          <i class="bi bi-filetype-csv me-1 text-info"></i> Download Sample CSV Template
+        </a>
+      </div>
+
+      <!-- Upload Form Card -->
+      <div class="glass-card p-4 p-md-5 mb-4" data-aos="fade-up">
+        <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data" id="uploadForm">
+          <div class="dropzone-box mb-4" id="dropzoneBox" onclick="document.getElementById('fileInput').click()">
+            <div class="bg-primary bg-opacity-25 rounded-circle text-info d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+              <i class="bi bi-cloud-upload fs-2"></i>
+            </div>
+            <h4 class="fw-bold text-white mb-1">Click to browse or drag & drop CSV file</h4>
+            <p class="text-muted small mb-3">Accepts standard POS sales export (.csv)</p>
+            
+            <input type="file" name="file" id="fileInput" class="d-none" accept=".csv" required onchange="handleFileSelected(this)">
+            <div id="selectedFileInfo" class="text-info fw-semibold small mt-2"></div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="text-muted small"><i class="bi bi-shield-lock me-1"></i> Data is encrypted & isolated per store account</span>
+            <button type="submit" class="btn btn-primary-glow px-4 py-2" id="submitUploadBtn">
+              <i class="bi bi-cpu me-1"></i> Process & Run ML Forecast
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Format Guidelines & Sample Preview -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-6" data-aos="fade-right">
+          <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold text-white mb-3"><i class="bi bi-info-circle text-info me-2"></i>Expected CSV Format</h5>
+            <p class="text-muted small mb-3">Ensure your CSV contains the following standard headers (case-insensitive):</p>
+            
+            <ul class="list-unstyled text-muted small d-flex flex-column gap-2 mb-0">
+              <li class="d-flex align-items-center gap-2">
+                <span class="badge bg-primary">Date</span>
+                <span>Date of sale (e.g., <code>2026-09-15</code> or <code>15/09/2026</code>)</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <span class="badge bg-info text-dark">Product</span>
+                <span>Name or SKU of item (e.g., <code>Whole Milk 1L</code>)</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <span class="badge bg-success">Units Sold</span>
+                <span>Quantity sold on that day (e.g., <code>45</code>)</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <span class="badge bg-warning text-dark">Inventory</span>
+                <span>Remaining in-store stock level (e.g., <code>350</code>)</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-md-6" data-aos="fade-left">
+          <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold text-white mb-3"><i class="bi bi-table text-warning me-2"></i>Sample CSV Snapshot</h5>
+            <div class="table-responsive">
+              <table class="table table-sm table-dark table-borderless text-muted small mb-0 font-monospace">
+                <thead>
+                  <tr class="border-bottom border-secondary">
+                    <th>Date</th>
+                    <th>Product</th>
+                    <th>Units Sold</th>
+                    <th>Inventory</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>2026-09-01</td>
+                    <td>Whole Milk 1L</td>
+                    <td>42</td>
+                    <td>580</td>
+                  </tr>
+                  <tr>
+                    <td>2026-09-01</td>
+                    <td>Sourdough Bread</td>
+                    <td>26</td>
+                    <td>390</td>
+                  </tr>
+                  <tr>
+                    <td>2026-09-02</td>
+                    <td>Whole Milk 1L</td>
+                    <td>45</td>
+                    <td>535</td>
+                  </tr>
+                  <tr>
+                    <td>2026-09-02</td>
+                    <td>Basmati Rice 5kg</td>
+                    <td>14</td>
+                    <td>340</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upload History Table -->
+      {% if upload_history %}
+        <div class="glass-card p-4" data-aos="fade-up">
+          <h5 class="fw-bold text-white mb-3"><i class="bi bi-clock-history text-secondary me-2"></i>Upload History</h5>
+          <div class="table-responsive">
+            <table class="table table-custom">
+              <thead>
+                <tr>
+                  <th>Filename</th>
+                  <th>Records Parsed</th>
+                  <th>Products Tracked</th>
+                  <th>Upload Time</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in upload_history %}
+                  <tr>
+                    <td class="text-white"><i class="bi bi-file-earmark-spreadsheet me-2 text-info"></i>{{ item.filename }}</td>
+                    <td>{{ item.records_count }} rows</td>
+                    <td>{{ item.products_count }} SKUs</td>
+                    <td class="text-muted small">{{ item.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td><span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25">{{ item.status }}</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function handleFileSelected(input) {
+    const info = document.getElementById('selectedFileInfo');
+    if (input.files && input.files[0]) {
+      info.textContent = `Selected File: ${input.files[0].name} (${(input.files[0].size / 1024).toFixed(1)} KB)`;
+    }
+  }
+
+  // Drag and drop events
+  const dropzone = document.getElementById('dropzoneBox');
+  ['dragenter', 'dragover'].forEach(eventName => {
+    dropzone.addEventListener(eventName, (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    }, false);
+  });
+
+  ['dragleave', 'drop'].forEach(eventName => {
+    dropzone.addEventListener(eventName, (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+    }, false);
+  });
+
+  dropzone.addEventListener('drop', (e) => {
+    const dt = e.dataTransfer;
+    const files = dt.files;
+    if (files.length) {
+      document.getElementById('fileInput').files = files;
+      handleFileSelected(document.getElementById('fileInput'));
+    }
+  });
+
+  // Submit button spinner
+  document.getElementById('uploadForm').addEventListener('submit', () => {
+    const btn = document.getElementById('submitUploadBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Cleaning Data & Running Prophet ML...';
+  });
+</script>
+{% endblock %}

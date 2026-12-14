@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}OptiStock | Smart Predictive Inventory Analytics & SaaS{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-center">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10" data-aos="fade-down" data-aos-duration="1000">
+        <div class="hero-pill">
+          <i class="bi bi-stars text-warning"></i> Powered by Facebook Prophet & Time-Series ML
+        </div>
+        <h1 class="hero-title">
+          Stop Stockouts Before They Happen.<br>
+          <span class="gradient-text">Predict Demand. Restock Smarter.</span>
+        </h1>
+        <p class="hero-desc mx-auto">
+          OptiStock transforms traditional supermarket stock management. Move beyond reactive threshold alerts to
+          <strong>AI-powered proactive forecasting</strong> and hybrid IoT shelf monitoring — no expensive ERP required.
+        </p>
+
+        <div class="d-flex flex-wrap justify-content-center gap-3 mb-5" data-aos="fade-up" data-aos-delay="200">
+          <a href="{{ url_for('register') }}" class="btn btn-primary-glow btn-lg px-4 py-3">
+            <i class="bi bi-rocket-takeoff-fill"></i> Launch OptiStock Free
+          </a>
+          <a href="{{ url_for('login') }}" class="btn btn-secondary-glow btn-lg px-4 py-3">
+            <i class="bi bi-box-arrow-in-right"></i> Shop Owner Login
+          </a>
+          <a href="{{ url_for('download_sample') }}" class="btn btn-secondary-glow btn-lg px-4 py-3">
+            <i class="bi bi-download"></i> Get Sample CSV
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Interactive Preview Mockup Card -->
+    <div class="row justify-content-center mt-3" data-aos="zoom-in" data-aos-delay="300">
+      <div class="col-lg-11">
+        <div class="glass-card p-4 text-start position-relative overflow-hidden"
+          style="border: 1px solid rgba(99, 102, 241, 0.35);">
+          <div
+            class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-3 border-bottom border-secondary border-opacity-25">
+            <div class="d-flex align-items-center gap-2">
+              <span
+                class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50 px-3 py-2 rounded-pill">
+                <span class="pulse-dot"></span> Smart Alert: Restock Soon
+              </span>
+              <span class="text-white fw-bold">Whole Milk 1L</span>
+              <span class="text-muted small">&bull; Fresh Dairy & Bakery</span>
+            </div>
+            <div class="d-flex gap-2">
+              <span class="badge bg-dark text-info border border-info border-opacity-25 px-2 py-1">Prophet ML
+                Model</span>
+              <span class="badge bg-dark text-success border border-success border-opacity-25 px-2 py-1">IoT Shelf Sync
+                Active</span>
+            </div>
+          </div>
+
+          <div class="row g-3 align-items-center">
+            <div class="col-md-4">
+              <div class="p-3 rounded-3" style="background: rgba(255, 255, 255, 0.03);">
+                <div class="small text-muted mb-1">Current Stock on Hand</div>
+                <div class="h3 fw-bold text-white mb-2">35 units</div>
+                <div class="small text-danger"><i class="bi bi-exclamation-triangle me-1"></i> Stockout expected in
+                  <strong>0.7 days</strong>
+                </div>
+                <hr class="border-secondary border-opacity-25 my-2">
+                <div class="small text-muted mb-1">Recommended Reorder</div>
+                <div class="h4 fw-bold text-info">+590 units (14-day supply)</div>
+              </div>
+            </div>
+            <div class="col-md-8">
+              <div class="p-3 rounded-3" style="background: rgba(255, 255, 255, 0.03); min-height: 180px;">
+                <canvas id="heroPreviewCanvas" style="max-height: 160px;"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4-Step SaaS Workflow Section -->
+<section class="py-5" style="border-top: 1px solid var(--border-card); background: rgba(12, 17, 29, 0.6);">
+  <div class="container">
+    <div class="text-center mb-5" data-aos="fade-up">
+      <h6 class="text-primary text-uppercase fw-bold letter-spacing-1">How It Works</h6>
+      <h2 class="fw-bold text-white">Login &bull; Upload &bull; Predict &bull; Act</h2>
+      <p class="text-muted">Zero hardware locks, zero complex installations. Full power in your web browser.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-3" data-aos="fade-up" data-aos-delay="100">
+        <div class="feature-box">
+          <div class="feature-icon-wrapper icon-purple">
+            <i class="bi bi-person-badge"></i>
+          </div>
+          <h5 class="text-white fw-bold mb-2">1. Secure Shop Login</h5>
+          <p class="text-white fw-bold mb-3">Sign up in 10 seconds. Each shop retains isolated multi-tenant data
+            privacy.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3" data-aos="fade-up" data-aos-delay="200">
+        <div class="feature-box">
+          <div class="feature-icon-wrapper icon-cyan">
+            <i class="bi bi-cloud-upload"></i>
+          </div>
+          <h5 class="text-white fw-bold mb-3">2. Upload Sales CSV</h5>
+          <p class="text-white fw-bold mb-3">Export sales from any POS or Excel. Just 4 columns: Date, Product, Units
+            Sold,
+            Inventory.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3" data-aos="fade-up" data-aos-delay="300">
+        <div class="feature-box">
+          <div class="feature-icon-wrapper icon-green">
+            <i class="bi bi-graph-up-arrow"></i>
+          </div>
+          <h5 class="text-white fw-bold mb-2">3. Prophet ML Forecast</h5>
+          <p class="text-white fw-bold mb-3">Machine learning analyzes seasonality, weekly spikes, and trends to
+            forecast
+            future demand.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3" data-aos="fade-up" data-aos-delay="400">
+        <div class="feature-box">
+          <div class="feature-icon-wrapper icon-amber">
+            <i class="bi bi-bell-fill"></i>
+          </div>
+          <h5 class="text-white fw-bold mb-2">4. Smart Restock Alerts</h5>
+          <p class="text-white fw-bold mb-3">Get immediate reorder quantities before stockouts hit or overstock locks up
+            cash.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Comparison: OptiStock vs Traditional POS -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5" data-aos="fade-up">
+      <h6 class="text-info text-uppercase fw-bold letter-spacing-1">Paradigm Shift</h6>
+      <h2 class="fw-bold text-white">Why Supermarkets Choose OptiStock</h2>
+      <p class="text-muted">Comparing traditional supermarket POS methods with OptiStock Predictive AI</p>
+    </div>
+
+    <div class="row g-4 justify-content-center" data-aos="zoom-in">
+      <div class="col-lg-5">
+        <div class="glass-card p-4 h-100" style="border-color: rgba(239, 68, 68, 0.3);">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-x-circle-fill text-danger fs-4"></i>
+            <h5 class="text-white fw-bold mb-0">Traditional POS</h5>
+          </div>
+          <ul class="list-unstyled text-muted small d-flex flex-column gap-3 mb-0">
+            <li class="d-flex align-items-start gap-2">
+              <i class="bi bi-dash text-danger"></i>
+              <span><strong>Purely Reactive:</strong> Only alerts you <em>after</em> the stock falls below a static
+                threshold.</span>
+            </li>
+            <li class="d-flex align-items-start gap-2">
+              <i class="bi bi-dash text-danger"></i>
+              <span><strong>Ignores Spikes:</strong> Cannot predict weekend rushes, seasonal holidays, or sales
+                surges.</span>
+            </li>
+            <li class="d-flex align-items-start gap-2">
+              <i class="bi bi-dash text-danger"></i>
+              <span><strong>Cash Locked in Overstock:</strong> No warning when slow-moving goods sit on shelves for
+                months.</span>
+            </li>
+            <li class="d-flex align-items-start gap-2">
+              <i class="bi bi-dash text-danger"></i>
+              <span><strong>High ERP Costs:</strong> Enterprise SAP/Oracle systems cost tens of thousands of
+                dollars.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="glass-card p-4 h-100" style="border-color: rgba(16, 185, 129, 0.4);">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-check-circle-fill text-success fs-4"></i>
+            <h5 class="text-white fw-bold mb-0">OptiStock Predictive AI</h5>
+          </div>
+          <ul class="list-unstyled text-muted small d-flex flex-column gap-3 mb-0">
+            <li class="d-flex align-items-start gap-2">
+              <i class="bi bi-check2 text-success"></i>
+              <span><strong>Proactive Forecasting:</strong> Facebook Prophet forecasts future demand 14 to 30 days in
+                advance.</span>
+            </li>
+            <li class="d-flex align-items-start gap-2">
+              <i class="bi bi-check2 text-success"></i>
+              <span><strong>Seasonal & Day-of-Week Intelligence:</strong> Captures Saturday/Sunday spikes
+                automatically.</span>
+            </li>
+            <li class="d-flex align-items-start gap-2">
+              <i class="bi bi-check2 text-success"></i>
+              <span><strong>Dynamic Overstock Warning:</strong> Identifies capital lock-up & recommends promo
+                actions.</span>
+            </li>
+            <li class="d-flex align-items-start gap-2">
+              <i class="bi bi-check2 text-success"></i>
+              <span><strong>Democratized & Free:</strong> Zero license fees, runs on browser, open for local shops &
+                canteens.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action Banner -->
+<section class="py-5 text-center">
+  <div class="container" data-aos="fade-up">
+    <div class="glass-card p-5 mx-auto"
+      style="max-width: 850px; background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(6, 182, 212, 0.1)); border: 1px solid rgba(99, 102, 241, 0.4);">
+      <h2 class="fw-bold text-white mb-3">Ready to Optimize Your Store's Inventory?</h2>
+      <p class="text-muted mb-4">Start predicting demand and eliminating stockouts in under 2 minutes.</p>
+      <div class="d-flex justify-content-center gap-3">
+        <a href="{{ url_for('register') }}" class="btn btn-primary-glow btn-lg px-4">Create Free Account</a>
+        <a href="{{ url_for('login') }}" class="btn btn-secondary-glow btn-lg px-4">Sign In</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Quick Hero Interactive Chart Animation
+  document.addEventListener('DOMContentLoaded', () => {
+    const ctx = document.getElementById('heroPreviewCanvas');
+    if (ctx) {
+      new Chart(ctx.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: ['Oct 01', 'Oct 02', 'Oct 03', 'Oct 04', 'Oct 05 (Today)', 'Oct 06 (Forecast)', 'Oct 07', 'Oct 08', 'Oct 09'],
+          datasets: [
+            {
+              label: 'Historical Sales',
+              data: [42, 45, 38, 52, 48, null, null, null, null],
+              borderColor: '#38bdf8',
+              backgroundColor: 'rgba(56, 189, 248, 0.1)',
+              borderWidth: 2.5,
+              tension: 0.3,
+              fill: true
+            },
+            {
+              label: 'Prophet Predicted Spike',
+              data: [null, null, null, null, 48, 64, 68, 55, 49],
+              borderColor: '#818cf8',
+              borderDash: [5, 4],
+              backgroundColor: 'rgba(99, 102, 241, 0.2)',
+              borderWidth: 2.5,
+              tension: 0.3,
+              fill: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#94a3b8', font: { size: 10 } } }
+          },
+          scales: {
+            x: { ticks: { color: '#64748b', font: { size: 9 } }, grid: { display: false } },
+            y: { ticks: { color: '#64748b', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.05)' } }
+          }
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

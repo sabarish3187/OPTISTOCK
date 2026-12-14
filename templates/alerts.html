@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Alerts | OptiStock SaaS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <h2 class="fw-bold text-white mb-1">
+        <i class="bi bi-bell-fill text-warning me-2"></i>Smart Restock & Inventory Alerts
+      </h2>
+      <p class="text-muted small mb-0">Dynamic threshold notifications computed from 14-day machine learning demand curves</p>
+    </div>
+
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary-glow btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+      </a>
+    </div>
+  </div>
+
+  <!-- Filter Pills -->
+  <div class="d-flex gap-2 mb-4 overflow-auto pb-2">
+    <button class="btn btn-sm btn-secondary-glow active filter-btn" data-filter="all">All Alerts ({{ alerts | length }})</button>
+    <button class="btn btn-sm btn-secondary-glow filter-btn" data-filter="restock"><span class="pulse-dot me-1"></span>Restock Soon</button>
+    <button class="btn btn-sm btn-secondary-glow filter-btn" data-filter="overstock"><i class="bi bi-exclamation-triangle me-1 text-warning"></i>Overstock Risk</button>
+    <button class="btn btn-sm btn-secondary-glow filter-btn" data-filter="optimal"><i class="bi bi-check-circle me-1 text-success"></i>Optimal</button>
+  </div>
+
+  <!-- Alerts List -->
+  <div class="row g-3" id="alertsListContainer">
+    {% for alert in alerts %}
+      <div class="col-12 alert-item-col" data-type="{% if alert.alert_type == 'RESTOCK_SOON' %}restock{% elif alert.alert_type == 'OVERSTOCK_RISK' %}overstock{% else %}optimal{% endif %}" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 50 }}">
+        <div class="alert-card-item {{ 'danger-border' if alert.severity == 'danger' else ('warning-border' if alert.severity == 'warning' else 'success-border') }} d-flex flex-wrap justify-content-between align-items-center gap-3">
+          
+          <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center justify-content-center rounded-3 p-3 {{ 'bg-danger bg-opacity-25 text-danger' if alert.severity == 'danger' else ('bg-warning bg-opacity-25 text-warning' if alert.severity == 'warning' else 'bg-success bg-opacity-25 text-success') }}" style="width: 48px; height: 48px;">
+              {% if alert.alert_type == 'RESTOCK_SOON' %}
+                <i class="bi bi-exclamation-octagon-fill fs-4"></i>
+              {% elif alert.alert_type == 'OVERSTOCK_RISK' %}
+                <i class="bi bi-boxes fs-4"></i>
+              {% else %}
+                <i class="bi bi-check2-circle fs-4"></i>
+              {% endif %}
+            </div>
+
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <h5 class="fw-bold text-white mb-0">{{ alert.product.name }}</h5>
+                {% if alert.alert_type == 'RESTOCK_SOON' %}
+                  <span class="badge-restock"><span class="pulse-dot"></span> Restock Soon</span>
+                {% elif alert.alert_type == 'OVERSTOCK_RISK' %}
+                  <span class="badge-overstock"><i class="bi bi-exclamation-triangle"></i> Overstock</span>
+                {% else %}
+                  <span class="badge-optimal"><i class="bi bi-check-circle"></i> Optimal Stock</span>
+                {% endif %}
+                <span class="badge bg-dark border border-secondary text-muted small">{{ alert.product.category }}</span>
+              </div>
+              <p class="text-muted small mb-0">{{ alert.message }}</p>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center gap-4">
+            <div class="text-end">
+              <div class="small text-muted">Current Stock</div>
+              <div class="fw-bold text-white fs-6">{{ alert.current_stock | round(1) }} units</div>
+            </div>
+
+            <div class="text-end">
+              <div class="small text-muted">14-Day Demand</div>
+              <div class="fw-bold text-info fs-6">{{ alert.predicted_demand_14d | round(1) }} units</div>
+            </div>
+
+            <div class="text-end">
+              <div class="small text-muted">Days of Supply</div>
+              <div class="fw-bold {{ 'text-danger' if alert.days_of_supply <= 4 else ('text-warning' if alert.days_of_supply <= 10 else 'text-success') }} fs-6">
+                {{ alert.days_of_supply | round(1) }} days
+              </div>
+            </div>
+
+            <div class="text-end">
+              <div class="small text-muted">Recommended Order</div>
+              <div class="fw-bold text-warning fs-6">
+                {% if alert.recommended_order > 0 %}
+                  +{{ alert.recommended_order | round(0) }} units
+                {% else %}
+                  0
+                {% endif %}
+              </div>
+            </div>
+
+            <div>
+              {% if alert.recommended_order > 0 %}
+                <button class="btn btn-primary-glow btn-sm py-2 px-3" onclick="resolveAlert({{ alert.id }}, this)">
+                  <i class="bi bi-cart-check me-1"></i> Place Reorder
+                </button>
+              {% else %}
+                <button class="btn btn-secondary-glow btn-sm py-2 px-3" onclick="resolveAlert({{ alert.id }}, this)">
+                  <i class="bi bi-check2 me-1"></i> Acknowledge
+                </button>
+              {% endif %}
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script>
+  // Filter logic
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active', 'btn-primary'));
+      this.classList.add('active');
+      const filter = this.getAttribute('data-filter');
+      
+      document.querySelectorAll('.alert-item-col').forEach(card => {
+        if (filter === 'all' || card.getAttribute('data-type') === filter) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
+</script>
+{% endblock %}

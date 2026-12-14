@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Login | OptiStock SaaS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5" data-aos="fade-up">
+      <div class="glass-card p-4 p-md-5">
+        <div class="text-center mb-4">
+          <div class="bg-primary rounded-3 text-white d-inline-flex align-items-center justify-content-center mb-3" style="width: 48px; height: 48px;">
+            <i class="bi bi-person-lock fs-4"></i>
+          </div>
+          <h3 class="fw-bold text-white mb-1">Shop Owner Login</h3>
+          <p class="text-muted small">Enter your credentials to access your store's inventory forecasts.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}">
+          <div class="mb-3">
+            <label class="form-label text-muted small fw-semibold">Username or Email</label>
+            <div class="input-group">
+              <span class="input-group-text bg-dark border-secondary border-opacity-25 text-muted"><i class="bi bi-person"></i></span>
+              <input type="text" name="login_id" class="form-control form-control-custom" placeholder="admin or shop@example.com" required>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label text-muted small fw-semibold">Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-dark border-secondary border-opacity-25 text-muted"><i class="bi bi-key"></i></span>
+              <input type="password" name="password" class="form-control form-control-custom" placeholder="••••••••" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary-glow w-100 py-3 mb-3">
+            <i class="bi bi-box-arrow-in-right"></i> Sign In to Store Dashboard
+          </button>
+        </form>
+
+        <div class="text-center pt-3 border-top border-secondary border-opacity-25">
+          <p class="text-muted small mb-0">Don't have an account? <a href="{{ url_for('register') }}" class="text-info fw-semibold text-decoration-none">Sign Up Free</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}About OptiStock | Predictive Analytics & Architecture{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <!-- Title -->
+  <div class="text-center mb-5" data-aos="fade-down">
+    <div class="hero-pill mb-2"><i class="bi bi-info-circle text-info"></i> Project Whitepaper & Architecture</div>
+    <h1 class="fw-bold text-white mb-3">Democratizing Smart Retail Technology</h1>
+    <p class="text-muted mx-auto" style="max-width: 750px;">
+      OptiStock is a predictive analytics system designed to transform inventory management by moving beyond traditional supermarket methods.
+    </p>
+  </div>
+
+  <!-- Narrative Summary Section -->
+  <div class="row justify-content-center mb-5" data-aos="fade-up">
+    <div class="col-lg-10">
+      <div class="glass-card p-4 p-md-5">
+        <h3 class="fw-bold text-white mb-3"><i class="bi bi-quote text-primary me-2"></i>The OptiStock Vision</h3>
+        <p class="text-muted fs-6 mb-4">
+          Unlike existing systems such as those used in <strong>Grace Supermarket</strong>, which rely on reactive stock tracking through POS billing and threshold alerts, OptiStock introduces <strong>proactive forecasting powered by machine learning</strong>. This innovation allows retailers to anticipate demand spikes before they occur, reducing both stockouts and overstock situations.
+        </p>
+        <p class="text-muted fs-6 mb-0">
+          What makes OptiStock new is its <strong>hybrid approach</strong>: it can function as a software‑only SaaS dashboard for data visualization or integrate with low‑cost IoT sensors for real‑time shelf monitoring, making advanced analytics accessible even to small shops and startups. By leveraging open‑source tools, OptiStock eliminates the high costs of enterprise ERP systems, ensuring that predictive inventory management is not limited to large chains but can reach everyone — from local grocery stores to college canteens.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Technical Architecture Stack -->
+  <div class="text-center mb-4" data-aos="fade-up">
+    <h3 class="fw-bold text-white">System Architecture & Technology Stack</h3>
+    <p class="text-muted">Built with modular, production-ready open-source components</p>
+  </div>
+
+  <div class="row g-4 mb-5 justify-content-center" data-aos="fade-up">
+    <!-- Frontend -->
+    <div class="col-md-6 col-lg-3">
+      <div class="feature-box">
+        <div class="feature-icon-wrapper icon-purple">
+          <i class="bi bi-browser-chrome"></i>
+        </div>
+        <h5 class="fw-bold text-white mb-2">1. Web UI & Frontend</h5>
+        <ul class="list-unstyled text-muted small d-flex flex-column gap-1 mb-0">
+          <li>&bull; HTML5 & Modern CSS3</li>
+          <li>&bull; Bootstrap 5 Responsive Grid</li>
+          <li>&bull; Chart.js Interactive Curves</li>
+          <li>&bull; AOS (Animate on Scroll)</li>
+          <li>&bull; Glassmorphic Dark UI</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Backend -->
+    <div class="col-md-6 col-lg-3">
+      <div class="feature-box">
+        <div class="feature-icon-wrapper icon-cyan">
+          <i class="bi bi-server"></i>
+        </div>
+        <h5 class="fw-bold text-white mb-2">2. Python Flask API</h5>
+        <ul class="list-unstyled text-muted small d-flex flex-column gap-1 mb-0">
+          <li>&bull; Flask 3.0 Web Framework</li>
+          <li>&bull; RESTful JSON Endpoints</li>
+          <li>&bull; Flask-Login Auth Session</li>
+          <li>&bull; Pandas Data Cleaning Engine</li>
+          <li>&bull; Multi-Tenant Isolation</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Machine Learning -->
+    <div class="col-md-6 col-lg-3">
+      <div class="feature-box">
+        <div class="feature-icon-wrapper icon-green">
+          <i class="bi bi-robot"></i>
+        </div>
+        <h5 class="fw-bold text-white mb-2">3. Machine Learning</h5>
+        <ul class="list-unstyled text-muted small d-flex flex-column gap-1 mb-0">
+          <li>&bull; Facebook Prophet Time-Series</li>
+          <li>&bull; Day-of-Week Seasonality</li>
+          <li>&bull; Trend Decomposition</li>
+          <li>&bull; 80% Confidence Bands</li>
+          <li>&bull; EOQ Reorder Calculator</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Database & IoT -->
+    <div class="col-md-6 col-lg-3">
+      <div class="feature-box">
+        <div class="feature-icon-wrapper icon-amber">
+          <i class="bi bi-database"></i>
+        </div>
+        <h5 class="fw-bold text-white mb-2">4. Database & IoT Edge</h5>
+        <ul class="list-unstyled text-muted small d-flex flex-column gap-1 mb-0">
+          <li>&bull; PostgreSQL (SQLAlchemy ORM)</li>
+          <li>&bull; Auto SQLite local fallback</li>
+          <li>&bull; ESP32 Load Cell Smart Shelves</li>
+          <li>&bull; Live Weight & RFID Telemetry</li>
+          <li>&bull; Cloud-ready (Render/Heroku)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Metrics and Mathematical Models -->
+  <div class="glass-card p-4 p-md-5 mb-5" data-aos="fade-up">
+    <h4 class="fw-bold text-white mb-3"><i class="bi bi-calculator text-info me-2"></i>Mathematical & Alert Formulas</h4>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="p-3 rounded-3 bg-dark border border-secondary border-opacity-25 h-100">
+          <div class="fw-bold text-primary mb-1">Days of Supply (DOS)</div>
+          <p class="text-muted small mb-2">Measures how many days current inventory will last at predicted sales velocity:</p>
+          <div class="p-2 rounded bg-black text-info font-monospace small">DOS = Current_Stock / (Predicted_Demand_14d / 14)</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-3 rounded-3 bg-dark border border-secondary border-opacity-25 h-100">
+          <div class="fw-bold text-danger mb-1">Stockout Threshold</div>
+          <p class="text-muted small mb-2">Triggers urgent restock alert when stock is insufficient for upcoming cycle:</p>
+          <div class="p-2 rounded bg-black text-danger font-monospace small">Alert if DOS &le; 10 OR Stock &lt; 1.20 * Demand</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-3 rounded-3 bg-dark border border-secondary border-opacity-25 h-100">
+          <div class="fw-bold text-success mb-1">Recommended Reorder Qty</div>
+          <p class="text-muted small mb-2">Calculates exact units to order including a 25% safety stock buffer:</p>
+          <div class="p-2 rounded bg-black text-success font-monospace small">Order = (Demand_14d * 1.25) - Current_Stock</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

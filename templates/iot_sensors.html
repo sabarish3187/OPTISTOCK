@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}IoT Smart Shelf Sensors | OptiStock SaaS{% endblock %}
+
+{% block content %}
+<div class="container py-4" id="iotSensorsContainer">
+  <!-- Header -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <h2 class="fw-bold text-white mb-0">
+          <i class="bi bi-cpu text-info me-2"></i>OTHER DETAILS
+        </h2>
+        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 px-2 py-1">
+          <span class="pulse-dot me-1"></span> Live Gateway Connected
+        </span>
+      </div>
+      <p class="text-muted small mb-0">Real-time load cell weight sensors & RFID telemetry stream integrated with
+        OptiStock ML</p>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary-glow btn-sm">
+      <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+    </a>
+  </div>
+
+  <!-- Hardware Edge Architecture Info -->
+  <div class="glass-card p-4 mb-4" data-aos="fade-up">
+    <div class="row g-3 align-items-center">
+      <div class="col-md-8">
+        <h5 class="fw-bold text-white mb-1"><i class="bi bi-broadcast text-primary me-2"></i>Low-Cost Microcontroller
+          Integration (ESP32 / HX711 Load Cell)</h5>
+        <p class="text-muted small mb-0">
+          OptiStock can function as a standalone SaaS software or connect directly to $5 ESP32 microcontrollers placed
+          under supermarket shelves. Weight changes are converted to unit stock in real-time, instantly notifying the ML
+          forecasting engine of unscheduled spikes.
+        </p>
+      </div>
+      <div class="col-md-4 text-md-end">
+        <div class="p-2 rounded-3 bg-dark border border-secondary border-opacity-25 d-inline-block text-start">
+          <div class="small text-muted">Active Node Protocol</div>
+          <div class="small text-info font-monospace">MQTT / HTTPS Webhook &bull; 2.4GHz Wi-Fi</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IoT Sensor Telemetry Cards -->
+  <div class="row g-4">
+    {% for prod in products %}
+    <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 75 }}">
+      <div class="glass-card p-4 iot-live-card" data-product-id="{{ prod.id }}" data-unit-weight="1.0"
+        data-max-capacity="60">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <h5 class="fw-bold text-white mb-0">{{ prod.name }}</h5>
+            <span class="text-muted small font-monospace">Sensor Node: NODE-0{{ prod.id }}-HX711</span>
+          </div>
+          <div class="sensor-live-indicator">
+            <span class="pulse-dot"></span> LIVE
+          </div>
+        </div>
+
+        <div class="p-3 rounded-3 mb-3"
+          style="background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.05);">
+          <div class="row g-2 text-center">
+            <div class="col-6 border-end border-secondary border-opacity-25">
+              <div class="small text-muted">Shelf Weight</div>
+              <div class="h4 fw-bold text-info mb-0 sensor-weight-val">{{ (prod.current_inventory * 1.0) | round(1) }}
+                kg</div>
+            </div>
+            <div class="col-6">
+              <div class="small text-muted">Counted Units</div>
+              <div class="h4 fw-bold text-white mb-0 sensor-units-val" data-units="{{ prod.current_inventory }}">{{
+                prod.current_inventory | int }} units</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-2">
+          <div class="d-flex justify-content-between text-muted small mb-1">
+            <span>Shelf Capacity</span>
+            <span>{{ prod.current_inventory | int }} / 60 units</span>
+          </div>
+          <div class="progress" style="height: 8px; background: rgba(255, 255, 255, 0.08);">
+            <div
+              class="progress-bar sensor-progress-bar {{ 'bg-danger' if prod.current_inventory < 15 else ('bg-warning' if prod.current_inventory < 30 else 'bg-success') }}"
+              role="progressbar" style="width: {{ (prod.current_inventory / 60 * 100) | round }}%;">
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top border-secondary border-opacity-25 small text-muted">
+          <span>Signal: <strong class="text-white">-58 dBm</strong></span>
+          <span>Firmware: <strong class="text-info">v2.4-Edge</strong></span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/iot_simulator.js') }}"></script>
+{% endblock %}

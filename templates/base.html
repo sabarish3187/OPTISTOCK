@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}OptiStock | Predictive Inventory Analytics & SaaS{% endblock %}</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- AOS (Animate On Scroll) CSS -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <!-- Ambient background glow effect -->
+  <div class="ambient-bg"></div>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="{{ url_for('index') if not current_user.is_authenticated else url_for('dashboard') }}">
+        <div class="d-flex align-items-center justify-content-center bg-primary rounded-3 text-white" style="width: 36px; height: 36px;">
+          <i class="bi bi-boxes"></i>
+        </div>
+        <span>OptiStock</span>
+        <span class="brand-badge">SaaS ML</span>
+      </a>
+      
+      <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+        <i class="bi bi-list fs-2 text-white"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarContent">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+          {% if current_user.is_authenticated %}
+            <li class="nav-item">
+              <a class="nav-link {{ 'active' if request.endpoint == 'dashboard' }}" href="{{ url_for('dashboard') }}">
+                <i class="bi bi-speedometer2 me-1"></i> Dashboard
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {{ 'active' if request.endpoint == 'upload' }}" href="{{ url_for('upload') }}">
+                <i class="bi bi-cloud-arrow-up me-1"></i> Upload CSV
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {{ 'active' if request.endpoint == 'alerts' }}" href="{{ url_for('alerts') }}">
+                <i class="bi bi-bell me-1"></i> Smart Alerts
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {{ 'active' if request.endpoint == 'iot_sensors' }}" href="{{ url_for('iot_sensors') }}">
+                <i class="bi bi-cpu me-1"></i> IoT Sensors
+              </a>
+            </li>
+          {% endif %}
+          <li class="nav-item">
+            <a class="nav-link {{ 'active' if request.endpoint == 'about' }}" href="{{ url_for('about') }}">
+              <i class="bi bi-info-circle me-1"></i> About & Tech
+            </a>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-3">
+          {% if current_user.is_authenticated %}
+            <div class="dropdown">
+              <button class="btn btn-secondary-glow btn-sm dropdown-toggle py-2 px-3" type="button" data-bs-toggle="dropdown">
+                <i class="bi bi-shop me-1 text-info"></i> {{ current_user.shop_name }} ({{ current_user.username }})
+              </button>
+              <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow-lg border-secondary">
+                <li><a class="dropdown-item" href="{{ url_for('dashboard') }}"><i class="bi bi-grid me-2"></i>Dashboard</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('upload') }}"><i class="bi bi-upload me-2"></i>Upload Data</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('download_sample') }}"><i class="bi bi-file-earmark-arrow-down me-2"></i>Download Sample CSV</a></li>
+                <li><hr class="dropdown-divider border-secondary"></li>
+                <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
+              </ul>
+            </div>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-secondary-glow btn-sm">Log In</a>
+            <a href="{{ url_for('register') }}" class="btn btn-primary-glow btn-sm">Get Started Free</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages Banner -->
+  <div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show glass-card border-0 shadow-sm text-white" role="alert">
+            <div class="d-flex align-items-center">
+              {% if category == 'success' %}
+                <i class="bi bi-check-circle-fill fs-5 me-2 text-success"></i>
+              {% elif category == 'danger' %}
+                <i class="bi bi-exclamation-triangle-fill fs-5 me-2 text-danger"></i>
+              {% else %}
+                <i class="bi bi-info-circle-fill fs-5 me-2 text-info"></i>
+              {% endif %}
+              <div>{{ message }}</div>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Main Content Body -->
+  <main class="flex-grow-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="row g-4 align-items-center">
+        <div class="col-md-6 text-center text-md-start">
+          <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-2 mb-2">
+            <div class="bg-primary rounded-2 text-white d-flex align-items-center justify-content-center" style="width: 26px; height: 26px;">
+              <i class="bi bi-boxes" style="font-size: 0.85rem;"></i>
+            </div>
+            <span class="text-white fw-bold fs-5">OptiStock</span>
+          </div>
+          <p class="small text-muted mb-0">Democratizing smart retail forecasting with AI, Time-Series ML & Low-Cost IoT.</p>
+        </div>
+        <div class="col-md-6 text-center text-md-end">
+          <div class="d-flex justify-content-center justify-content-md-end gap-3 mb-2">
+            <a href="{{ url_for('download_sample') }}" class="text-decoration-none text-muted small"><i class="bi bi-filetype-csv me-1"></i>Sample Data</a>
+            <a href="{{ url_for('about') }}" class="text-decoration-none text-muted small"><i class="bi bi-diagram-3 me-1"></i>Architecture</a>
+          </div>
+          <p class="small text-dim mb-0">Designed for Small Retailers, Supermarkets & Canteens &bull; Built with Flask & ML</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- AOS (Animate On Scroll) JS -->
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <!-- Chart.js 4.x -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Main JS -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | OptiStock SaaS{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5 py-4">
+  <!-- Top Header Bar -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <h2 class="fw-bold text-white mb-1">
+        <i class="bi bi-speedometer2 text-primary me-2"></i>{{ current_user.shop_name }} Dashboard
+      </h2>
+      <p class="text-muted small mb-0">Proactive inventory intelligence & machine learning demand analytics</p>
+    </div>
+    
+    <div class="d-flex flex-wrap gap-2">
+      <button id="loadDemoDataBtn" class="btn btn-secondary-glow btn-sm">
+        <i class="bi bi-magic me-1 text-warning"></i> Load Demo Store Data
+      </button>
+      <a href="{{ url_for('upload') }}" class="btn btn-primary-glow btn-sm">
+        <i class="bi bi-cloud-upload me-1"></i> Upload New CSV
+      </a>
+      <a href="{{ url_for('download_sample') }}" class="btn btn-secondary-glow btn-sm">
+        <i class="bi bi-download me-1"></i> Sample CSV
+      </a>
+    </div>
+  </div>
+
+  <!-- KPI Overview Metrics -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3" data-aos="fade-up" data-aos-delay="50">
+      <div class="stat-kpi-card">
+        <div class="kpi-label">Active SKUs Tracked</div>
+        <div class="kpi-value">{{ total_skus }}</div>
+        <div class="kpi-subtitle"><i class="bi bi-box-seam me-1 text-info"></i> Across all store categories</div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3" data-aos="fade-up" data-aos-delay="100">
+      <div class="stat-kpi-card danger-card">
+        <div class="kpi-label">Stockout Risks</div>
+        <div class="kpi-value text-danger">
+          {% if stockout_risks > 0 %}
+            <span class="pulse-dot me-1"></span>
+          {% endif %}
+          {{ stockout_risks }}
+        </div>
+        <div class="kpi-subtitle text-danger"><i class="bi bi-exclamation-octagon me-1"></i> Critical restock needed soon</div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3" data-aos="fade-up" data-aos-delay="150">
+      <div class="stat-kpi-card warning-card">
+        <div class="kpi-label">Overstock Risks</div>
+        <div class="kpi-value text-warning">{{ overstock_risks }}</div>
+        <div class="kpi-subtitle text-warning"><i class="bi bi-exclamation-triangle me-1"></i> Capital lockup risk (>45d supply)</div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3" data-aos="fade-up" data-aos-delay="200">
+      <div class="stat-kpi-card success-card">
+        <div class="kpi-label">Health Score</div>
+        <div class="kpi-value text-success">{{ health_score }}%</div>
+        <div class="kpi-subtitle text-success"><i class="bi bi-shield-check me-1"></i> Optimized inventory balance</div>
+      </div>
+    </div>
+  </div>
+
+  {% if total_skus == 0 %}
+    <!-- Empty State Prompt -->
+    <div class="glass-card p-5 text-center my-4" data-aos="zoom-in">
+      <div class="bg-primary rounded-circle text-white d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+        <i class="bi bi-cloud-arrow-up fs-2"></i>
+      </div>
+      <h3 class="fw-bold text-white mb-2">No Sales & Inventory Data Yet</h3>
+      <p class="text-muted mx-auto mb-4" style="max-width: 500px;">
+        Upload your store's sales CSV file or instantly load demo supermarket data to generate Prophet demand forecasts and smart restock alerts.
+      </p>
+      <div class="d-flex justify-content-center gap-3">
+        <button id="loadDemoDataBtnEmpty" class="btn btn-primary-glow" onclick="document.getElementById('loadDemoDataBtn').click();">
+          <i class="bi bi-magic me-1"></i> 1-Click Load Demo Store Data
+        </button>
+        <a href="{{ url_for('upload') }}" class="btn btn-secondary-glow">
+          <i class="bi bi-upload me-1"></i> Upload My CSV File
+        </a>
+      </div>
+    </div>
+  {% else %}
+
+    <!-- Forecast & Analytics Section -->
+    <div class="row g-4 mb-4">
+      <!-- Main Line Chart: Prophet Demand Forecast -->
+      <div class="col-lg-8" data-aos="fade-right">
+        <div class="glass-card p-4 h-100">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
+              <div class="d-flex align-items-center gap-2">
+                <h4 class="fw-bold text-white mb-0" id="selectedProductTitle">Demand Forecast</h4>
+                <span id="selectedProductBadge" class="badge-optimal">Optimal</span>
+              </div>
+              <div class="small text-muted mt-1">
+                <span id="selectedProductCategory" class="text-info me-2">Dairy & Bakery</span> &bull; 
+                <span id="selectedProductModel" class="ms-2">Prophet ML Model</span>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-dark border border-secondary text-muted">14-Day Horizon</span>
+            </div>
+          </div>
+
+          <!-- Product Switcher Pills -->
+          <div class="product-pills-wrapper mb-3">
+            {% for prod in products %}
+              <button class="product-pill-btn {{ 'active' if loop.first }}" data-product-id="{{ prod.id }}">
+                {{ prod.name }}
+              </button>
+            {% endfor %}
+          </div>
+
+          <!-- Line Chart Canvas -->
+          <div class="chart-container-box">
+            <canvas id="forecastChartCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side Bar Chart: Stock vs Predicted Demand -->
+      <div class="col-lg-4" data-aos="fade-left">
+        <div class="glass-card p-4 h-100 d-flex flex-column">
+          <div class="mb-3">
+            <h5 class="fw-bold text-white mb-1">Stock vs 14-Day Demand</h5>
+            <p class="text-muted small mb-0">Current inventory level compared against ML predicted sales</p>
+          </div>
+
+          <div class="chart-container-box flex-grow-1" style="min-height: 320px;">
+            <canvas id="stockDemandBarCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Smart Alerts & Restock Action Planner -->
+    <div class="row g-4 mb-4" data-aos="fade-up">
+      <div class="col-12">
+        <div class="glass-card p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
+              <h4 class="fw-bold text-white mb-1">
+                <i class="bi bi-bell-fill text-warning me-2"></i>Smart Restock & Inventory Action Planner
+              </h4>
+              <p class="text-muted small mb-0">Automated purchase recommendations derived from Prophet time-series models</p>
+            </div>
+            <div>
+              <a href="{{ url_for('alerts') }}" class="btn btn-secondary-glow btn-sm">View All Alerts</a>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-custom">
+              <thead>
+                <tr>
+                  <th>Product SKU</th>
+                  <th>Current Stock</th>
+                  <th>14-Day Forecast</th>
+                  <th>Days of Supply</th>
+                  <th>Status & Alert</th>
+                  <th>Recommended Order</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for alert in alerts %}
+                  <tr class="alert-card-item {{ 'danger-border' if alert.severity == 'danger' else ('warning-border' if alert.severity == 'warning' else 'success-border') }}">
+                    <td class="fw-bold text-white">
+                      {{ alert.product.name }}
+                      <div class="small text-muted">{{ alert.product.category }}</div>
+                    </td>
+                    <td>
+                      <span class="fw-bold fs-6">{{ alert.current_stock | round(1) }}</span> units
+                    </td>
+                    <td>
+                      <span class="text-info fw-bold">{{ alert.predicted_demand_14d | round(1) }}</span> units
+                    </td>
+                    <td>
+                      <span class="fw-bold {{ 'text-danger' if alert.days_of_supply <= 4 else ('text-warning' if alert.days_of_supply <= 10 else 'text-success') }}">
+                        {{ alert.days_of_supply | round(1) }} days
+                      </span>
+                    </td>
+                    <td>
+                      {% if alert.alert_type == 'RESTOCK_SOON' %}
+                        <span class="badge-restock"><span class="pulse-dot"></span> Restock Soon</span>
+                      {% elif alert.alert_type == 'OVERSTOCK_RISK' %}
+                        <span class="badge-overstock"><i class="bi bi-exclamation-triangle"></i> Overstock</span>
+                      {% else %}
+                        <span class="badge-optimal"><i class="bi bi-check-circle"></i> Optimal</span>
+                      {% endif %}
+                      <div class="small text-muted mt-1">{{ alert.message }}</div>
+                    </td>
+                    <td>
+                      {% if alert.recommended_order > 0 %}
+                        <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-50 px-2 py-1 fs-6">
+                          +{{ alert.recommended_order | round(0) }} units
+                        </span>
+                      {% else %}
+                        <span class="text-muted small">None needed</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-end">
+                      {% if alert.recommended_order > 0 %}
+                        <button class="btn btn-sm btn-primary-glow py-1 px-3" onclick="resolveAlert({{ alert.id }}, this)">
+                          <i class="bi bi-check2-circle me-1"></i> Order Placed
+                        </button>
+                      {% else %}
+                        <button class="btn btn-sm btn-secondary-glow py-1 px-3" onclick="resolveAlert({{ alert.id }}, this)">
+                          <i class="bi bi-check me-1"></i> Acknowledge
+                        </button>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  {% endif %}
+</div>
+
+<!-- Embedded JSON Data for Bar Chart -->
+<script id="stockDemandDataContainer" type="application/json">
+{{ bar_chart_data | tojson | safe }}
+</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
